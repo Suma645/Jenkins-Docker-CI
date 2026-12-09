@@ -5,6 +5,7 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "suma"
+        DOCKER = "C:\\Users\\WIN10\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -23,33 +24,33 @@ pipeline {
 
         stage('3. Check Docker') {
             steps {
-                bat 'docker --version'
-                bat 'docker info'
+                bat '"%DOCKER%" --version'
+                bat '"%DOCKER%" info'
             }
         }
 
         stage('4. Build & Tag Docker Image') {
             steps {
-                bat """
-                    docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .
-                """
+                bat '''
+                    "%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .
+                '''
             }
         }
 
         stage('5. Start Local Registry') {
             steps {
-                bat """
-                    docker start registry 2>nul || docker run -d -p 5000:5000 --restart=always --name registry registry:2
-                """
+                bat '''
+                    "%DOCKER%" start registry 2>nul || "%DOCKER%" run -d -p 5000:5000 --restart=always --name registry registry:2
+                '''
             }
         }
 
         stage('6. Push Image to Registry') {
             steps {
-                bat """
-                    docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
-                    docker push %REGISTRY%/%IMAGE_NAME%:latest
-                """
+                bat '''
+                    "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
+                    "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest
+                '''
             }
         }
     }
@@ -61,7 +62,7 @@ pipeline {
         }
 
         failure {
-            echo "Pipeline failed! Check the console output."
+            echo "Pipeline failed! Check the Console Output."
         }
     }
 }
