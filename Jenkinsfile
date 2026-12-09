@@ -5,7 +5,9 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "abh-app"
+
         DOCKER_CMD = '"C:\\Users\\WIN10\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"'
+        PYTHON_CMD = '"C:\\Program Files\\Python314\\python.exe"'
     }
 
     stages {
@@ -18,7 +20,7 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                bat '"C:\\Users\\WIN10\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe" app.py'
+                bat '%PYTHON_CMD% app.py'
             }
         }
 
@@ -62,7 +64,7 @@ pipeline {
         }
 
         failure {
-            echo "Pipeline failed. Check Console Output."
+            echo "Pipeline failed! Check Console Output."
         }
     }
 }
