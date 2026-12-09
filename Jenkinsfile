@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,6 +8,7 @@ pipeline {
     }
 
     stages {
+
         stage('1. Checkout Code') {
             steps {
                 checkout scm
@@ -14,28 +16,52 @@ pipeline {
         }
 
         stage('2. Application Build & Test') {
-              steps {
+            steps {
                 bat '"C:\\Program Files\\Python314\\python.exe" app.py'
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('3. Check Docker') {
             steps {
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
+                bat 'docker --version'
+                bat 'docker info'
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('4. Build & Tag Docker Image') {
             steps {
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+                bat """
+                    docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .
+                """
+            }
+        }
+
+        stage('5. Start Local Registry') {
+            steps {
+                bat """
+                    docker start registry 2>nul || docker run -d -p 5000:5000 --restart=always --name registry registry:2
+                """
+            }
+        }
+
+        stage('6. Push Image to Registry') {
+            steps {
+                bat """
+                    docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
+                    docker push %REGISTRY%/%IMAGE_NAME%:latest
+                """
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+            echo "Pipeline succeeded!"
+            echo "Docker Image: localhost:5000/suma:${BUILD_NUMBER}"
+        }
+
+        failure {
+            echo "Pipeline failed! Check the console output."
         }
     }
 }
