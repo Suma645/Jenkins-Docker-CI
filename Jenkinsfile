@@ -42,7 +42,7 @@ pipeline {
         stage('5. Start Local Registry') {
             steps {
                 bat '''
-                    %DOCKER_CMD% start registry 2>nul || %DOCKER_CMD% run -d -p 5000:5000 --restart=always --name registry registry:2
+                    %DOCKER_CMD% start registry
                 '''
             }
         }
@@ -59,8 +59,11 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline succeeded!"
-            echo "Image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            echo "======================================"
+            echo "PIPELINE EXECUTED SUCCESSFULLY!"
+            echo "Docker Image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            echo "Docker Image: ${REGISTRY}/${IMAGE_NAME}:latest"
+            echo "======================================"
         }
 
         failure {
